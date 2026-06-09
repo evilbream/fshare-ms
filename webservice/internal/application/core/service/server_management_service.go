@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"fmt"
 	"webservice/internal/application/core/domain"
 	"webservice/ports"
 )
@@ -18,18 +19,18 @@ func NewServerService(repo ports.ServerRepository) *ServerService {
 }
 
 func (s ServerService) updateServerStatus(id uint64, newStatus domain.ServerStatus) error {
-	server, err := s.repo.Get(id)
-	if err != nil {
-		return errors.New("server not found: " + err.Error())
+	server, exists := s.repo.Get(id)
+	if !exists {
+		return fmt.Errorf("server with id %d not found", id)
 	}
 
 	if server.Status == newStatus {
 		return nil
 	}
 	server.Status = newStatus
-	_, err = s.repo.Save(&server)
+	_, err := s.repo.Save(server)
 	if err != nil {
-		return errors.New("failed to update server status: " + err.Error())
+		return fmt.Errorf("failed to update server status %w", err)
 	}
 	return nil
 
@@ -40,30 +41,31 @@ func (s ServerService) AddServer(ctx context.Context, server domain.Server) (dom
 		return domain.Server{}, err
 	}
 
-	return s.repo.Save(&server)
+	return s.repo.Save(server)
 }
 
 func (s ServerService) GetServer(ctx context.Context, id uint64) (domain.Server, error) {
-	return s.repo.Get(id)
+	server, found := s.repo.Get(id)
+	if !found {
+		return domain.Server{}, fmt.Errorf("server with id %d not found", id)
+	}
+	return server, nil
 }
 
 func (s ServerService) UpdateServer(ctx context.Context, server domain.Server) (domain.Server, error) {
-	if _, err := s.repo.Get(uint64(server.ID)); err != nil {
-		return domain.Server{}, errors.New("server not found for update: " + err.Error())
+	server, err := s.GetServer(ctx, server.ID)
+	if err != nil {
+		return domain.Server{}, err
 	}
 
 	if err := s.validateServer(server); err != nil {
 		return domain.Server{}, err
 	}
 
-	return s.repo.Save(&server)
+	return s.repo.Save(server)
 }
 
 func (s ServerService) RemoveServer(ctx context.Context, id uint64) error {
-	if _, err := s.repo.Get(id); err != nil {
-		return errors.New("server not found: " + err.Error())
-	}
-
 	return s.repo.Delete(id)
 }
 

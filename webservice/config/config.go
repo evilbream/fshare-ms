@@ -1,44 +1,31 @@
 package config
 
 import (
-	"log"
-	"os"
+	"shared/system"
 	"strconv"
+
+	"github.com/rs/zerolog/log"
 )
 
-func GetGrpcPort() int {
-	port := getEnvValue("SERVER_GRPC_PORT")
-	if port == "" {
-		log.Fatal("SERVER_GRPC_PORT environment variable is not set")
-	}
-	portInt, err := strconv.Atoi(port)
+type WebserverConfig struct {
+	GrpcPort  int
+	DbUrl     string
+	ServePort string
+}
+
+func Load() WebserverConfig {
+	dbUrl := system.GetEnvValue("DB_URL")
+	servePort := system.GetEnvValue("BACKEND_PORT")
+
+	grpcPort := system.GetEnvValue("SERVER_GRPC_PORT")
+	grpcPortInt, err := strconv.Atoi(grpcPort)
 	if err != nil {
-		log.Fatalf("Invalid SERVER_GRPC_PORT value: %v", err)
-	}
-	return portInt
-}
-
-func GetDbUrl() string {
-	dbUrl := getEnvValue("DB_URL")
-	if dbUrl == "" {
-		log.Fatal("DB_URL environment variable is not set")
-	}
-	return dbUrl
-}
-
-func GetServePort() string {
-	backendUrl := getEnvValue("BACKEND_PORT")
-	if backendUrl == "" {
-		log.Fatal("BACKEND_PORT environment variable is not set")
-	}
-	return backendUrl
-}
-
-func getEnvValue(key string) string {
-	if value, exists := os.LookupEnv(key); exists {
-		return value
+		log.Fatal().Err(err).Msgf("Invalid SERVER_GRPC_PORT value: %v", err)
 	}
 
-	log.Fatalf("Environment variable %s not set", key)
-	return ""
+	return WebserverConfig{
+		GrpcPort:  grpcPortInt,
+		DbUrl:     dbUrl,
+		ServePort: servePort,
+	}
 }

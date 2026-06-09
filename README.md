@@ -11,7 +11,7 @@ A streaming file server built with Go and gRPC for efficient file operations, ra
 - Bidirectional Streaming - Real-time file operations
 
 
-Built with Go 1.23+, gRPC, and Protocol Buffers.
+Built with Go 1.26+, gRPC, and Protocol Buffers.
 
 ## Status
 

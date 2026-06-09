@@ -63,7 +63,7 @@ func (r *GetFileRangeRequest) ParseContentRange(contentRange string) error {
 
 type Server struct {
 	Name     string       `json:"name"`
-	ID       float64      `json:"id"`
+	ID       uint64       `json:"id"`
 	HostName string       `json:"host_name"`
 	Port     int          `json:"port"`
 	Status   ServerStatus `json:"status"`

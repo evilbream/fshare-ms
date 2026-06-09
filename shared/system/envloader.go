@@ -1,10 +1,12 @@
-package envloader
+package system
 
 import (
 	"bufio"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/rs/zerolog/log"
 )
 
 func findFileInProjectRoot(filename string) (string, error) {
@@ -61,4 +63,22 @@ func LoadEnv(filename string) error {
 	}
 	return scanner.Err() // Return any error encountered during scanning
 
+}
+
+func GetEnvValue(key string) string {
+	if value, exists := os.LookupEnv(key); exists {
+		return value
+	}
+
+	log.Fatal().Msgf("Environment variable %s not set", key)
+	return "" // This line will never be reached due to log.Fatal, but is required to satisfy the function's return type
+}
+
+func GetEnvValueWithDefault(key, defvalue string) string {
+	if value, exists := os.LookupEnv(key); exists {
+		return value
+	}
+
+	log.Warn().Msgf("Environment variable %s not set", key)
+	return defvalue // This line will never be reached due to log.Fatal, but is required to satisfy the function's return type
 }

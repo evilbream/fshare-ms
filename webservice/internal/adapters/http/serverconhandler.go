@@ -80,6 +80,9 @@ func (h HttpHandler) getFileHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	filename := filepath.Base(path)
+	if fileResponse.ContenType == "" {
+		fileResponse.ContenType = getMimeTypeFromPath(filename)
+	}
 
 	if mode == "download" || !isBrowserViewable(fileResponse.ContenType) {
 		h.setDownloadHeaders(w, filename, fileResponse.ToralSize)
